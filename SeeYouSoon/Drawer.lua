@@ -6,39 +6,26 @@
 local _, S = ...
 
 local SLOT = 36       -- space for each button in the drawer
-local PAD = 10        -- inside edge of the drawer
-local HEAD = 22       -- room for the title
+local PAD = 4         -- inside edge of the drawer (also the hover margin)
+local HEAD = 4        -- just icons: no title
 local CLOSE_DELAY = 0.45
 
 ---------------------------------------------------------------------------
 -- The drawer
 ---------------------------------------------------------------------------
-local drawer = CreateFrame("Frame", "SeeYouSoonDrawer", UIParent, "BackdropTemplate")
+-- Just the icons: no box, no title.
+local drawer = CreateFrame("Frame", "SeeYouSoonDrawer", UIParent)
 S.drawer = drawer
 drawer:SetFrameStrata("HIGH")
 drawer:SetFrameLevel(20)
 drawer:SetClampedToScreen(true)
-drawer:SetBackdrop({
-  bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
-  edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
-  tile = true, tileSize = 16, edgeSize = 16,
-  insets = { left = 4, right = 4, top = 4, bottom = 4 },
-})
-drawer:SetBackdropColor(0.04, 0.05, 0.09, 0.94)
-drawer:SetBackdropBorderColor(0.78, 0.63, 0.32, 1)
 drawer:Hide()
 
-drawer.title = drawer:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-drawer.title:SetPoint("TOPLEFT", PAD, -8)
-drawer.title:SetText("See You Soon")
 
--- Shows "kept open" in the corner while a click is holding the drawer open (no lock picture: it read as "locked").
-drawer.pin = drawer:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-drawer.pin:SetPoint("TOPRIGHT", -10, -8)
-drawer.pin:SetText("kept open")
-drawer.pin:Hide()
+-- (nothing is drawn while a click keeps it open; it just stays until you click again)
+drawer.pin = { Show = function() end, Hide = function() end }
 
-drawer.empty = drawer:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+drawer.empty = drawer:CreateFontString(nil, "OVERLAY", "GameFontHighlightOutline")
 drawer.empty:SetPoint("TOPLEFT", PAD, -HEAD - 4)
 drawer.empty:SetWidth(200)
 drawer.empty:SetJustifyH("LEFT")
@@ -59,16 +46,16 @@ function S:Layout()
   if #list > 0 and #list < cols then cols = #list end
   local rows = math.max(1, math.ceil(#list / cols))
   if #list == 0 then
-    drawer:SetSize(220, HEAD + 44)
+    drawer:SetSize(220, 40)
     drawer.empty:Show()
   else
-    drawer:SetSize(math.max(cols * SLOT + PAD * 2, 110), rows * SLOT + PAD * 2 + HEAD - 4)
+    drawer:SetSize(cols * SLOT + PAD * 2, rows * SLOT + PAD * 2)
     drawer.empty:Hide()
   end
   for i, e in ipairs(list) do
     local c = (i - 1) % cols
     local r = math.floor((i - 1) / cols)
-    S:PlaceInDrawer(e, PAD + c * SLOT + SLOT / 2, -(HEAD + PAD - 4) - r * SLOT - SLOT / 2)
+    S:PlaceInDrawer(e, PAD + c * SLOT + SLOT / 2, -PAD - r * SLOT - SLOT / 2)
   end
   if S.main then S.main.UpdateCount(#list) end
 end
