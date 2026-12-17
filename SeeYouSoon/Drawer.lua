@@ -32,10 +32,10 @@ drawer.title = drawer:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 drawer.title:SetPoint("TOPLEFT", PAD, -8)
 drawer.title:SetText("See You Soon")
 
-drawer.pin = drawer:CreateTexture(nil, "OVERLAY")
-drawer.pin:SetSize(12, 12)
-drawer.pin:SetPoint("TOPRIGHT", -9, -8)
-drawer.pin:SetTexture("Interface\\Buttons\\LockButton-Locked-Up")
+-- Shows "kept open" in the corner while a click is holding the drawer open (no lock picture: it read as "locked").
+drawer.pin = drawer:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+drawer.pin:SetPoint("TOPRIGHT", -10, -8)
+drawer.pin:SetText("kept open")
 drawer.pin:Hide()
 
 drawer.empty = drawer:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
