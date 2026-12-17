@@ -1,0 +1,29 @@
+# See You Soon
+
+Tucks every add-on's minimap button into one button on the minimap's edge.
+
+## Install
+
+1. Close WoW.
+2. Unzip into `World of Warcraft\_forever_\Interface\AddOns` so you have `AddOns\SeeYouSoon\SeeYouSoon.toc`.
+3. Start WoW and make sure **See You Soon** is ticked on the AddOns screen.
+
+## Using it
+
+- **Hover** over the bag button on the minimap's edge: a drawer opens with all your add-on buttons. Click the one you want. Move the mouse away and the drawer closes.
+- **Click** the bag button to keep the drawer open (a little lock shows). Click it again, or click anywhere else, to close it.
+- **Right-click** the bag button for settings. The add-on button by the minimap opens them too.
+- **Drag** the bag button to slide it around the minimap's edge.
+- The small number on the bag is how many buttons are inside.
+
+## Settings
+
+- **Buttons in the drawer:** every add-on button it found, with a tick box. Untick one to put it back on the minimap's edge (handy for the ones you click all the time). Tick it to tuck it away again.
+- **Open the drawer when I hover:** untick it if you'd rather click to open.
+- **Buttons per row:** how wide the drawer is.
+- **Look again:** searches the minimap again, if an add-on made its button late.
+- **Debug log:** everything See You Soon found, skipped (and why) and did, ready to copy and send.
+
+Blizzard's own minimap buttons (tracking, calendar, mail, the add-on button) and map pins are left alone.
+
+The debug log is also saved in `WTF\Account\<account>\SavedVariables\SeeYouSoon.lua`.

@@ -1,0 +1,13 @@
+## Interface: 16001
+## Title: See You Soon
+## Notes: Tucks every add-on's minimap button into one. Hover over it to see them all.
+## Author: Dave
+## Version: 0.1.0
+## SavedVariables: SeeYouSoonDB
+## IconTexture: Interface\Icons\INV_Misc_Bag_08
+## AddonCompartmentFunc: SeeYouSoon_OnCompartmentClick
+
+Core.lua
+Collect.lua
+Drawer.lua
+Options.lua

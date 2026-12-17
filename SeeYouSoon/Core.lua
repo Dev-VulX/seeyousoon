@@ -1,0 +1,117 @@
+-- See You Soon: shared bits, saved settings and the built-in debug log.
+-- The log is saved in WTF\Account\<account>\SavedVariables\SeeYouSoon.lua at every logout or /reload,
+-- and the Debug log button in the settings window shows it ready to copy.
+
+local ADDON, S = ...
+_G.SeeYouSoon = S
+
+S.VERSION = (C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata(ADDON, "Version")) or "?"
+S.LOG_MAX = 500
+
+local DEFAULTS = {
+  columns = 6,        -- buttons per row in the drawer
+  hover = true,       -- open the drawer on mouse-over (off: open on click)
+  angle = 225,        -- where the See You Soon button sits on the minimap's edge (degrees)
+  keepOut = {},       -- button name -> true: leave this one on the minimap
+}
+
+local f = CreateFrame("Frame")
+S.handlers = {}
+
+function S:On(event, fn)
+  if not self.handlers[event] then
+    self.handlers[event] = {}
+    pcall(f.RegisterEvent, f, event)  -- an event this client doesn't have is just skipped
+  end
+  table.insert(self.handlers[event], fn)
+end
+
+f:SetScript("OnEvent", function(_, event, ...)
+  for _, fn in ipairs(S.handlers[event] or {}) do
+    local ok, err = pcall(fn, event, ...)
+    if not ok then S:Log("ERROR in " .. event .. ": " .. tostring(err)) end
+  end
+end)
+
+local pending = {}
+function S:Log(msg)
+  local line = date("%m-%d %H:%M:%S") .. "  " .. tostring(msg)
+  if SeeYouSoonDB and SeeYouSoonDB.log then
+    local log = SeeYouSoonDB.log
+    log[#log + 1] = line
+    while #log > self.LOG_MAX do table.remove(log, 1) end
+  else
+    pending[#pending + 1] = line   -- before saved settings load
+  end
+  if self.OnLogChanged then pcall(self.OnLogChanged) end
+end
+
+function S:Say(msg)
+  if DEFAULT_CHAT_FRAME then DEFAULT_CHAT_FRAME:AddMessage("|cff8fd3ffSee You Soon:|r " .. msg) end
+end
+
+-- Runs fn safely; anything that breaks goes into the debug log instead of a red error box.
+function S:Safe(label, fn, ...)
+  local res = { pcall(fn, ...) }
+  if not res[1] then
+    self:Log("ERROR in " .. label .. ": " .. tostring(res[2]))
+    return nil
+  end
+  return unpack(res, 2)
+end
+
+function S:After(sec, label, fn)
+  C_Timer.After(sec, function() S:Safe(label, fn) end)
+end
+
+S.OnLoaded = {}
+function S:AfterLoad(fn) table.insert(self.OnLoaded, fn) end
+
+S:On("ADDON_LOADED", function(_, name)
+  if name ~= ADDON then return end
+  SeeYouSoonDB = SeeYouSoonDB or {}
+  local db = SeeYouSoonDB
+  for k, v in pairs(DEFAULTS) do
+    if db[k] == nil then db[k] = (type(v) == "table") and {} or v end
+  end
+  db.log = db.log or {}
+  for _, line in ipairs(pending) do db.log[#db.log + 1] = line end
+  wipe(pending)
+  local build = GetBuildInfo and table.concat({ GetBuildInfo() }, " ") or "?"
+  S:Log(("--- See You Soon %s loaded (game %s)"):format(S.VERSION, build))
+  for _, fn in ipairs(S.OnLoaded) do S:Safe("load", fn) end
+end)
+
+-- Everything worth knowing when something's wrong, as one block of text to copy.
+function S:Report()
+  local out = {}
+  local function add(s) out[#out + 1] = s end
+  local db = SeeYouSoonDB or {}
+  add("See You Soon " .. S.VERSION .. "  |  game " .. (GetBuildInfo and table.concat({ GetBuildInfo() }, " ") or "?"))
+  add(("Settings: %d per row, open on %s, button at %d degrees"):format(db.columns or 0, db.hover and "hover" or "click", math.floor(db.angle or 0)))
+  local mw = Minimap and Minimap:GetWidth() or 0
+  add(("Minimap: %dx%d, %d children"):format(mw, Minimap and Minimap:GetHeight() or 0, Minimap and Minimap:GetNumChildren() or 0))
+  add("")
+  add("Buttons found:")
+  local names = {}
+  for name in pairs(S.buttons or {}) do names[#names + 1] = name end
+  table.sort(names)
+  if #names == 0 then add("  (none)") end
+  for _, name in ipairs(names) do
+    local e = S.buttons[name]
+    local state = e.captured and "in the drawer" or (db.keepOut[name] and "left on the minimap" or "not captured")
+    add(("  %s  (%s)  %s%s"):format(e.label, name, state, e.frame:IsShown() and "" or ", hidden by its add-on"))
+  end
+  add("")
+  add("Looked at but skipped:")
+  local skipped = {}
+  for name, why in pairs(S.rejected or {}) do skipped[#skipped + 1] = name .. ": " .. why end
+  table.sort(skipped)
+  if #skipped == 0 then add("  (none)") end
+  for i = 1, math.min(#skipped, 60) do add("  " .. skipped[i]) end
+  if #skipped > 60 then add(("  ...and %d more"):format(#skipped - 60)) end
+  add("")
+  add("Log:")
+  for _, line in ipairs(db.log or {}) do add("  " .. line) end
+  return table.concat(out, "\n")
+end
