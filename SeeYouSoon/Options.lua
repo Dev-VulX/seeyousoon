@@ -196,7 +196,7 @@ local function MakeDebug()
 
   local hint = Text(dbg, "GameFontHighlightSmall", 0.8, 0.8, 0.8)
   hint:SetPoint("TOPLEFT", 14, -32)
-  hint:SetText("Click Select all, then press Ctrl+C to copy it.")
+  hint:SetText("Click in the box, press Ctrl+A, then Ctrl+C to copy it.")
 
   local sf = CreateFrame("ScrollFrame", "SeeYouSoonDebugScroll", dbg, "UIPanelScrollFrameTemplate")
   sf:SetPoint("TOPLEFT", 12, -52)
@@ -211,15 +211,10 @@ local function MakeDebug()
   sf:SetScrollChild(box)
   dbg.box = box
 
-  local all = CreateFrame("Button", nil, dbg, "UIPanelButtonTemplate")
-  all:SetSize(110, 24)
-  all:SetPoint("BOTTOMLEFT", 14, 12)
-  all:SetText("Select all")
-  all:SetScript("OnClick", function() box:SetFocus(); box:HighlightText() end)
 
   local refresh = CreateFrame("Button", nil, dbg, "UIPanelButtonTemplate")
   refresh:SetSize(110, 24)
-  refresh:SetPoint("LEFT", all, "RIGHT", 8, 0)
+  refresh:SetPoint("BOTTOMLEFT", 14, 12)
   refresh:SetText("Refresh")
   refresh:SetScript("OnClick", function() box:SetText(S:Report()) end)
 
