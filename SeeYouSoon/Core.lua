@@ -35,6 +35,7 @@ end)
 
 local pending = {}
 function S:Log(msg)
+  if type(msg) == "string" and msg:find("^ERROR") then local R = _G.DevVulxErrors; if R and R.Caught then pcall(R.Caught, "SeeYouSoon", msg) end end
   local line = date("%m-%d %H:%M:%S") .. "  " .. tostring(msg)
   if SeeYouSoonDB and SeeYouSoonDB.log then
     local log = SeeYouSoonDB.log
