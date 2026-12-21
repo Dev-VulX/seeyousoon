@@ -11,7 +11,7 @@ Tucks every add-on's minimap button into one button on the minimap's edge.
 ## Using it
 
 - **Hover** over the bag button on the minimap's edge: a drawer opens with all your add-on buttons. Click the one you want. Move the mouse away and the drawer closes.
-- **Click** the bag button to keep the drawer open (a little lock shows). Click it again, or click anywhere else, to close it.
+- **Click** the bag button to keep the drawer open. Click it again, or click anywhere else, to close it.
 - **Right-click** the bag button for settings. The add-on button by the minimap opens them too.
 - **Drag** the bag button to slide it around the minimap's edge.
 - The small number on the bag is how many buttons are inside.

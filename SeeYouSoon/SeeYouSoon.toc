@@ -2,7 +2,7 @@
 ## Title: See You Soon
 ## Notes: Tucks every add-on's minimap button into one. Hover over it to see them all.
 ## Author: Dave
-## Version: 0.2.0
+## Version: 0.2.1
 ## SavedVariables: SeeYouSoonDB, SeeYouSoonErrors
 ## IconTexture: Interface\Icons\INV_Misc_Bag_08
 ## AddonCompartmentFunc: SeeYouSoon_OnCompartmentClick

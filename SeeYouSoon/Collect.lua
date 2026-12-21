@@ -102,11 +102,23 @@ local function WatchShown(e)
   e.frame:HookScript("OnHide", changed)
 end
 
+-- Bring a button to the front of the drawer. Buttons made by LibDBIcon (Layer Swap, Dungeon Journal)
+-- lock their strata and level, so they have to be unlocked first or they stay behind the drawer.
+function S:Lift(e)
+  local b = e.frame
+  if b.SetFixedFrameStrata then b:SetFixedFrameStrata(false) end
+  if b.SetFixedFrameLevel then b:SetFixedFrameLevel(false) end
+  b:SetFrameStrata(S.drawer:GetFrameStrata())
+  b:SetFrameLevel(S.drawer:GetFrameLevel() + 5)
+end
+
 function S:Capture(e)
   if e.captured or not S.drawer then return end
   if InCombatLockdown() then S.afterCombat = true; return end
   local b = e.frame
   local saved = { parent = b:GetParent(), strata = b:GetFrameStrata(), level = b:GetFrameLevel(), scale = b:GetScale(), points = {} }
+  saved.fixedStrata = b.HasFixedFrameStrata and b:HasFixedFrameStrata() or false
+  saved.fixedLevel = b.HasFixedFrameLevel and b:HasFixedFrameLevel() or false
   for i = 1, b:GetNumPoints() do saved.points[i] = { b:GetPoint(i) } end
   e.saved = saved
   -- the add-on's own versions (nil when the game's normal ones are in use)
@@ -115,8 +127,7 @@ function S:Capture(e)
   e.dragStart, e.dragStop = b:GetScript("OnDragStart"), b:GetScript("OnDragStop")
 
   e.SetParent(b, S.drawer)
-  b:SetFrameStrata(S.drawer:GetFrameStrata())
-  b:SetFrameLevel(S.drawer:GetFrameLevel() + 5)
+  S:Lift(e)
   b:SetScale(1)
   b.SetPoint, b.ClearAllPoints, b.SetParent = noop, noop, noop
   b:SetScript("OnDragStart", nil)
@@ -136,6 +147,8 @@ function S:Release(e)
   for _, p in ipairs(s.points) do b:SetPoint(unpack(p)) end
   b:SetFrameStrata(s.strata)
   b:SetFrameLevel(s.level)
+  if b.SetFixedFrameStrata then b:SetFixedFrameStrata(s.fixedStrata) end
+  if b.SetFixedFrameLevel then b:SetFixedFrameLevel(s.fixedLevel) end
   b:SetScale(s.scale)
   b:SetScript("OnDragStart", e.dragStart)
   b:SetScript("OnDragStop", e.dragStop)

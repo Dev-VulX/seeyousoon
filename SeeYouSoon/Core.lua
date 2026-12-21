@@ -93,6 +93,9 @@ function S:Report()
   add(("Settings: %d per row, open on %s, button at %d degrees"):format(db.columns or 0, db.hover and "hover" or "click", math.floor(db.angle or 0)))
   local mw = Minimap and Minimap:GetWidth() or 0
   add(("Minimap: %dx%d, %d children"):format(mw, Minimap and Minimap:GetHeight() or 0, Minimap and Minimap:GetNumChildren() or 0))
+  if S.drawer then
+    add(("Drawer: %s %d, %s"):format(S.drawer:GetFrameStrata(), S.drawer:GetFrameLevel(), S.drawer.__dvBox and "HAS A PANEL (skin painted it)" or "no panel"))
+  end
   add("")
   add("Buttons found:")
   local names = {}
@@ -102,7 +105,8 @@ function S:Report()
   for _, name in ipairs(names) do
     local e = S.buttons[name]
     local state = e.captured and "in the drawer" or (db.keepOut[name] and "left on the minimap" or "not captured")
-    add(("  %s  (%s)  %s%s"):format(e.label, name, state, e.frame:IsShown() and "" or ", hidden by its add-on"))
+    add(("  %s  (%s)  %s%s  [%s %d, alpha %.2f]"):format(e.label, name, state, e.frame:IsShown() and "" or ", hidden by its add-on",
+      e.frame:GetFrameStrata(), e.frame:GetFrameLevel(), e.frame:GetEffectiveAlpha()))
   end
   add("")
   add("Looked at but skipped:")
