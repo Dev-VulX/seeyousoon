@@ -94,7 +94,7 @@ function S:Report()
   local mw = Minimap and Minimap:GetWidth() or 0
   add(("Minimap: %dx%d, %d children"):format(mw, Minimap and Minimap:GetHeight() or 0, Minimap and Minimap:GetNumChildren() or 0))
   if S.drawer then
-    add(("Drawer: %s %d, %s"):format(S.drawer:GetFrameStrata(), S.drawer:GetFrameLevel(), S.drawer.__dvBox and "HAS A PANEL (skin painted it)" or "no panel"))
+    add(("Drawer: %s %d, %s"):format(S.drawer:GetFrameStrata(), S.drawer:GetFrameLevel(), S.drawer.__dvBox and "blue panel on" or "no blue panel"))
   end
   add("")
   add("Buttons found:")

@@ -13,12 +13,9 @@ local CLOSE_DELAY = 0.45
 ---------------------------------------------------------------------------
 -- The drawer
 ---------------------------------------------------------------------------
--- Just the icons: no box, no title.
--- The shared look (Skin.lua) must leave it alone too, or it paints a blue panel here.
-local K = _G.DevVulxSkin
-if K and K.skip then K.skip.SeeYouSoonDrawer = true end
+-- Just the icons, no title, on the blue panel that the shared look (Skin.lua) paints. Dave likes the
+-- panel: keep it. S:Lift keeps every icon in front of it.
 local drawer = CreateFrame("Frame", "SeeYouSoonDrawer", UIParent)
-drawer.__dvHooked, drawer.__dvNoSkin = true, true   -- the skin's own "already done" and "leave alone" marks
 S.drawer = drawer
 drawer:SetFrameStrata("HIGH")
 drawer:SetFrameLevel(20)
