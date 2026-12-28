@@ -46,7 +46,7 @@ end
 
 local function MakeWindow()
   win = CreateFrame("Frame", "SeeYouSoonOptions", UIParent, "BasicFrameTemplateWithInset")
-  win:SetSize(380, 470)
+  win:SetSize(380, 500)
   win:SetPoint("CENTER")
   win:SetFrameStrata("DIALOG")
   win:SetClampedToScreen(true)
@@ -127,6 +127,13 @@ local function MakeWindow()
     SeeYouSoonDB.hover = self:GetChecked() and true or false
     S:Log("open on " .. (SeeYouSoonDB.hover and "hover" or "click"))
   end)
+
+  if DevVulxErrors and DevVulxErrors.ShareSwitch then
+    local share = DevVulxErrors.ShareSwitch(win, "SeeYouSoon")
+    share:SetSize(26, 26)
+    share:SetPoint("TOPLEFT", 12, y - 26)
+    y = y - 30
+  end
 
   local ok, slider = pcall(CreateFrame, "Slider", "SeeYouSoonColumns", win, "OptionsSliderTemplate")
   if not ok then slider = CreateFrame("Slider", "SeeYouSoonColumns", win, "UISliderTemplate"); S:Log("no OptionsSliderTemplate; using a plain slider") end
