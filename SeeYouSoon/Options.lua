@@ -154,6 +154,9 @@ local function MakeWindow()
 
   local ok, slider = pcall(CreateFrame, "Slider", "SeeYouSoonColumns", win, "OptionsSliderTemplate")
   if not ok then slider = CreateFrame("Slider", "SeeYouSoonColumns", win, "UISliderTemplate"); S:Log("no OptionsSliderTemplate; using a plain slider") end
+  -- The game's slider template brings its own "value changed" script, which calls something it doesn't have here and stops this window
+  -- halfway through being built. It goes before anything below can set it off; ours is set further down.
+  slider:SetScript("OnValueChanged", nil)
   slider:SetPoint("TOPLEFT", 22, y - 46)
   slider:SetWidth(200)
   slider:SetMinMaxValues(3, 10)
