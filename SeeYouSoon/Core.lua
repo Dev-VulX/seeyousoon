@@ -13,6 +13,7 @@ local DEFAULTS = {
   hover = true,       -- open the drawer on mouse-over (off: open on click)
   angle = 225,        -- where the See You Soon button sits on the minimap's edge (degrees)
   hideClock = false,  -- hide the game's own clock on the minimap
+  hideList = false,   -- hide the game's own add-on list button by the minimap
   keepOut = {},       -- button name -> true: leave this one on the minimap
 }
 
@@ -85,24 +86,32 @@ S:On("ADDON_LOADED", function(_, name)
   for _, fn in ipairs(S.OnLoaded) do S:Safe("load", fn) end
 end)
 
--- The game's clock on the minimap. The game makes it around login, so this is asked again as things load.
-local clockHooked
-function S:ApplyClock()
-  local c = _G.TimeManagerClockButton
+-- The game's own clock and add-on list button on the minimap. The game makes them around login, so this is asked again as
+-- things load. Never touched unless somebody wants them gone.
+S.GAME = {
+  { key = "hideClock", frame = "TimeManagerClockButton", what = "Minimap clock" },
+  { key = "hideList", frame = "AddonCompartmentFrame", what = "Add-on list button" },
+}
+function S:ApplyGame()
   local db = SeeYouSoonDB
-  if not c or not db then return end
-  if not clockHooked then
-    if not db.hideClock then return end        -- never touched unless somebody wants it gone
-    clockHooked = true
-    c:HookScript("OnShow", function(self) if SeeYouSoonDB.hideClock then self:Hide() end end)
-    S:Log("found the minimap clock")
+  if not db then return end
+  for _, g in ipairs(S.GAME) do
+    local c = _G[g.frame]
+    if c and (g.hooked or db[g.key]) then
+      if not g.hooked then
+        g.hooked = true
+        c:HookScript("OnShow", function(self) if SeeYouSoonDB[g.key] then self:Hide() end end)
+        S:Log(g.what .. ": found it")
+      end
+      c:SetShown(not db[g.key])
+    end
   end
-  c:SetShown(not db.hideClock)
+  if S.SyncExtras then S:SyncExtras() end
 end
-S:AfterLoad(function() S:ApplyClock() end)
-S:On("ADDON_LOADED", function(_, name) if name == "Blizzard_TimeManager" then S:ApplyClock() end end)
-S:On("PLAYER_LOGIN", function() S:ApplyClock() end)
-S:On("PLAYER_ENTERING_WORLD", function() S:ApplyClock() end)
+S:AfterLoad(function() S:ApplyGame() end)
+S:On("ADDON_LOADED", function(_, name) if name == "Blizzard_TimeManager" then S:ApplyGame() end end)
+S:On("PLAYER_LOGIN", function() S:ApplyGame() end)
+S:On("PLAYER_ENTERING_WORLD", function() S:ApplyGame() end)
 
 -- Everything worth knowing when something's wrong, as one block of text to copy.
 function S:Report()
@@ -111,8 +120,10 @@ function S:Report()
   local db = SeeYouSoonDB or {}
   add("See You Soon " .. S.VERSION .. "  |  game " .. (GetBuildInfo and table.concat({ GetBuildInfo() }, " ") or "?"))
   add(("Settings: %d per row, open on %s, button at %d degrees"):format(db.columns or 0, db.hover and "hover" or "click", math.floor(db.angle or 0)))
-  local clock = _G.TimeManagerClockButton
-  add(("Minimap clock: %s, %s"):format(db.hideClock and "set to hidden" or "left alone", not clock and "not found" or clock:IsShown() and "showing" or "not showing"))
+  for _, g in ipairs(S.GAME) do
+    local c = _G[g.frame]
+    add(("%s: %s, %s"):format(g.what, db[g.key] and "set to hidden" or "left alone", not c and "not found" or c:IsShown() and "showing" or "not showing"))
+  end
   local mw = Minimap and Minimap:GetWidth() or 0
   add(("Minimap: %dx%d, %d children"):format(mw, Minimap and Minimap:GetHeight() or 0, Minimap and Minimap:GetNumChildren() or 0))
   if S.drawer then

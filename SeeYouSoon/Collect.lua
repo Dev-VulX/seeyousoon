@@ -208,6 +208,73 @@ function S:Scan(why)
     S:QueueLayout()
     if S.RefreshOptions then S:RefreshOptions() end
   end
+  S.scanned = true
+  S:SyncExtras()
+end
+
+---------------------------------------------------------------------------
+-- Add-ons that are only on the game's own list. With that list hidden there'd be no way to open them, so each gets a button
+-- of its own in the drawer. It goes away again when the list comes back, or when the add-on turns out to have a button.
+---------------------------------------------------------------------------
+local extras = {}
+local function Bare(s) return ((s or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):lower():gsub("[^%w]", "")) end
+
+local function HasButton(folder)
+  local a = Bare(folder)
+  for _, e in pairs(S.buttons) do
+    if not e.extra then
+      local b = Bare(S:Friendly(e.name))
+      if b ~= "" and (a:sub(1, #b) == b or b:sub(1, #a) == a) then return true end
+    end
+  end
+  return false
+end
+
+local function MakeExtra(folder, fn, title, icon)
+  local b = CreateFrame("Button", "SeeYouSoonExtra_" .. folder:gsub("[^%w]", "_"), S.drawer)
+  b:SetSize(31, 31)
+  b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+  b:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
+  b.icon = b:CreateTexture(nil, "ARTWORK")
+  b.icon:SetSize(20, 20)
+  b.icon:SetPoint("TOPLEFT", 7, -5)
+  b.icon:SetTexture(tonumber(icon) or icon or "Interface\\Icons\\INV_Misc_QuestionMark")
+  b.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+  local border = b:CreateTexture(nil, "OVERLAY")
+  border:SetSize(53, 53)
+  border:SetPoint("TOPLEFT")
+  border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
+  b:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_LEFT"); GameTooltip:AddLine(title); GameTooltip:Show() end)
+  b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  b:SetScript("OnClick", function(self, button) S:Safe("open " .. folder, _G[fn], folder, button, self) end)
+  return { frame = b, name = b:GetName(), label = title, extra = true, captured = true, SetPoint = b.SetPoint, ClearAllPoints = b.ClearAllPoints }
+end
+
+function S:SyncExtras()
+  local A = C_AddOns
+  if not (S.drawer and SeeYouSoonDB and A and A.GetNumAddOns and A.GetAddOnMetadata) then return end
+  if not S.scanned then return end                 -- real buttons first
+  if not SeeYouSoonDB.hideList and not next(extras) then return end
+  local changed = false
+  for i = 1, A.GetNumAddOns() do
+    local folder = A.GetAddOnInfo(i)
+    local fn = folder and folder ~= "SeeYouSoon" and A.IsAddOnLoaded(folder) and A.GetAddOnMetadata(folder, "AddonCompartmentFunc")
+    if fn and type(_G[fn]) == "function" then
+      local want = SeeYouSoonDB.hideList and not HasButton(folder) or false
+      local e = extras[folder]
+      if want and not e then
+        e = MakeExtra(folder, fn, A.GetAddOnMetadata(folder, "Title") or folder, A.GetAddOnMetadata(folder, "IconTexture"))
+        extras[folder] = e
+      end
+      if e and want ~= (S.buttons[e.name] ~= nil) then
+        S.buttons[e.name] = want and e or nil
+        e.frame:SetShown(want)
+        S:Log((want and "added to the drawer: " or "taken out of the drawer: ") .. folder)
+        changed = true
+      end
+    end
+  end
+  if changed then S:QueueLayout() end
 end
 
 -- Add-ons make their buttons at different times, so look a few times after logging in,

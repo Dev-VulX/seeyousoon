@@ -15,7 +15,7 @@ end
 
 local function Sorted()
   local list = {}
-  for _, e in pairs(S.buttons) do list[#list + 1] = e end
+  for _, e in pairs(S.buttons) do if not e.extra then list[#list + 1] = e end end
   table.sort(list, function(a, b) return a.label:lower() < b.label:lower() end)
   return list
 end
@@ -46,7 +46,7 @@ end
 
 local function MakeWindow()
   win = CreateFrame("Frame", "SeeYouSoonOptions", UIParent, "BasicFrameTemplateWithInset")
-  win:SetSize(380, 530)
+  win:SetSize(380, 560)
   win:SetPoint("CENTER")
   win:SetFrameStrata("DIALOG")
   win:SetClampedToScreen(true)
@@ -128,19 +128,22 @@ local function MakeWindow()
     S:Log("open on " .. (SeeYouSoonDB.hover and "hover" or "click"))
   end)
 
-  local clock = CreateFrame("CheckButton", nil, win, "UICheckButtonTemplate")
-  clock:SetSize(26, 26)
-  clock:SetPoint("TOPLEFT", 12, y - 26)
-  local clockText = Text(clock)
-  clockText:SetPoint("LEFT", clock, "RIGHT", 2, 0)
-  clockText:SetText("Hide the clock on the minimap")
-  clock:SetScript("OnShow", function(self) self:SetChecked(SeeYouSoonDB.hideClock) end)
-  clock:SetScript("OnClick", function(self)
-    SeeYouSoonDB.hideClock = self:GetChecked() and true or false
-    S:Log("minimap clock " .. (SeeYouSoonDB.hideClock and "hidden" or "shown"))
-    S:ApplyClock()
-  end)
-  y = y - 30
+  for _, o in ipairs({ { "hideClock", "Hide the clock on the minimap" }, { "hideList", "Hide the game's add-on list by the minimap" } }) do
+    local key, words = o[1], o[2]
+    local box = CreateFrame("CheckButton", nil, win, "UICheckButtonTemplate")
+    box:SetSize(26, 26)
+    box:SetPoint("TOPLEFT", 12, y - 26)
+    local t = Text(box)
+    t:SetPoint("LEFT", box, "RIGHT", 2, 0)
+    t:SetText(words)
+    box:SetScript("OnShow", function(self) self:SetChecked(SeeYouSoonDB[key]) end)
+    box:SetScript("OnClick", function(self)
+      SeeYouSoonDB[key] = self:GetChecked() and true or false
+      S:Log(key .. " " .. (SeeYouSoonDB[key] and "on" or "off"))
+      S:ApplyGame()
+    end)
+    y = y - 28
+  end
 
   if DevVulxErrors and DevVulxErrors.ShareSwitch then
     local share = DevVulxErrors.ShareSwitch(win, "SeeYouSoon")
