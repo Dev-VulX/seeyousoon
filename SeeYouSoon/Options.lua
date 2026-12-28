@@ -46,7 +46,7 @@ end
 
 local function MakeWindow()
   win = CreateFrame("Frame", "SeeYouSoonOptions", UIParent, "BasicFrameTemplateWithInset")
-  win:SetSize(380, 500)
+  win:SetSize(380, 530)
   win:SetPoint("CENTER")
   win:SetFrameStrata("DIALOG")
   win:SetClampedToScreen(true)
@@ -127,6 +127,20 @@ local function MakeWindow()
     SeeYouSoonDB.hover = self:GetChecked() and true or false
     S:Log("open on " .. (SeeYouSoonDB.hover and "hover" or "click"))
   end)
+
+  local clock = CreateFrame("CheckButton", nil, win, "UICheckButtonTemplate")
+  clock:SetSize(26, 26)
+  clock:SetPoint("TOPLEFT", 12, y - 26)
+  local clockText = Text(clock)
+  clockText:SetPoint("LEFT", clock, "RIGHT", 2, 0)
+  clockText:SetText("Hide the clock on the minimap")
+  clock:SetScript("OnShow", function(self) self:SetChecked(SeeYouSoonDB.hideClock) end)
+  clock:SetScript("OnClick", function(self)
+    SeeYouSoonDB.hideClock = self:GetChecked() and true or false
+    S:Log("minimap clock " .. (SeeYouSoonDB.hideClock and "hidden" or "shown"))
+    S:ApplyClock()
+  end)
+  y = y - 30
 
   if DevVulxErrors and DevVulxErrors.ShareSwitch then
     local share = DevVulxErrors.ShareSwitch(win, "SeeYouSoon")

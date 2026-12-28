@@ -12,6 +12,7 @@ local DEFAULTS = {
   columns = 6,        -- buttons per row in the drawer
   hover = true,       -- open the drawer on mouse-over (off: open on click)
   angle = 225,        -- where the See You Soon button sits on the minimap's edge (degrees)
+  hideClock = false,  -- hide the game's own clock on the minimap
   keepOut = {},       -- button name -> true: leave this one on the minimap
 }
 
@@ -84,6 +85,25 @@ S:On("ADDON_LOADED", function(_, name)
   for _, fn in ipairs(S.OnLoaded) do S:Safe("load", fn) end
 end)
 
+-- The game's clock on the minimap. The game makes it around login, so this is asked again as things load.
+local clockHooked
+function S:ApplyClock()
+  local c = _G.TimeManagerClockButton
+  local db = SeeYouSoonDB
+  if not c or not db then return end
+  if not clockHooked then
+    if not db.hideClock then return end        -- never touched unless somebody wants it gone
+    clockHooked = true
+    c:HookScript("OnShow", function(self) if SeeYouSoonDB.hideClock then self:Hide() end end)
+    S:Log("found the minimap clock")
+  end
+  c:SetShown(not db.hideClock)
+end
+S:AfterLoad(function() S:ApplyClock() end)
+S:On("ADDON_LOADED", function(_, name) if name == "Blizzard_TimeManager" then S:ApplyClock() end end)
+S:On("PLAYER_LOGIN", function() S:ApplyClock() end)
+S:On("PLAYER_ENTERING_WORLD", function() S:ApplyClock() end)
+
 -- Everything worth knowing when something's wrong, as one block of text to copy.
 function S:Report()
   local out = {}
@@ -91,6 +111,8 @@ function S:Report()
   local db = SeeYouSoonDB or {}
   add("See You Soon " .. S.VERSION .. "  |  game " .. (GetBuildInfo and table.concat({ GetBuildInfo() }, " ") or "?"))
   add(("Settings: %d per row, open on %s, button at %d degrees"):format(db.columns or 0, db.hover and "hover" or "click", math.floor(db.angle or 0)))
+  local clock = _G.TimeManagerClockButton
+  add(("Minimap clock: %s, %s"):format(db.hideClock and "set to hidden" or "left alone", not clock and "not found" or clock:IsShown() and "showing" or "not showing"))
   local mw = Minimap and Minimap:GetWidth() or 0
   add(("Minimap: %dx%d, %d children"):format(mw, Minimap and Minimap:GetHeight() or 0, Minimap and Minimap:GetNumChildren() or 0))
   if S.drawer then

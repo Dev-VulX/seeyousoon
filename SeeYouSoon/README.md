@@ -20,6 +20,7 @@ Tucks every add-on's minimap button into one button on the minimap's edge.
 
 - **Buttons in the drawer:** every add-on button it found, with a tick box. Untick one to put it back on the minimap's edge (handy for the ones you click all the time). Tick it to tuck it away again.
 - **Open the drawer when I hover:** untick it if you'd rather click to open.
+- **Hide the clock on the minimap:** handy if something else already shows you the time.
 - **Buttons per row:** how wide the drawer is.
 - **Look again:** searches the minimap again, if an add-on made its button late.
 - **Debug log:** everything See You Soon found, skipped (and why) and did, ready to copy and send.
